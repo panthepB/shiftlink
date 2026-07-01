@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftLink — รายละเอียดงาน</title>
+  <meta name="description" content="รายละเอียดและสถานะงาน" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ---- Task Detail Specific ---- */
+    .detail-layout {
+      min-height: calc(100vh - 64px);
+      padding: 32px 0;
+    }
+
+    .detail-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .detail-breadcrumb a {
+      color: var(--accent-teal);
+      text-decoration: none;
+      transition: opacity var(--transition-fast);
+    }
+
+    .detail-breadcrumb a:hover { opacity: 0.8; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ---- Main Column ---- */
+    .detail-main {}
+
+    .detail-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      flex: 1;
+    }
+
+    .detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .detail-description {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    /* ---- Notes Section ---- */
+    .notes-section {
+      margin-top: 32px;
+    }
+
+    .notes-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .note-add-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .note-add-form .form-textarea {
+      flex: 1;
+      min-height: 80px;
+    }
+
+    /* ---- Sidebar ---- */
+    .detail-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 88px;
+    }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .sidebar-card-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-meta-item:last-child { border-bottom: none; }
+
+    .sidebar-meta-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .sidebar-meta-value {
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ---- Status Changer ---- */
+    .status-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-btn {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+    }
+
+    .status-btn.active-status {
+      background: var(--accent-teal-dim);
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    .status-btn.pending-opt:hover   { border-color: var(--status-pending);  color: var(--status-pending); }
+    .status-btn.progress-opt:hover  { border-color: var(--status-progress); color: var(--status-progress); }
+    .status-btn.done-opt:hover      { border-color: var(--status-done);     color: var(--status-done); }
+
+    /* ---- Images Section ---- */
+    .images-section {
+      margin-top: 28px;
+    }
+
+    .images-section-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .image-thumb {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      background: var(--surface);
+    }
+
+    .image-thumb:hover {
+      transform: scale(1.03);
+      border-color: var(--accent-teal);
+    }
+
+    .image-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ---- Lightbox ---- */
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+    .lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .lightbox-nav:hover { background: rgba(255,255,255,0.3); }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+
+    .lightbox-counter {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.7);
+      font-size: 0.82rem;
+      background: rgba(0,0,0,0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 900px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .detail-layout { padding: 20px 0; }
+      .detail-title { font-size: 1.3rem; }
+      .images-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="dashboard.html" class="nav-logo">
+      <div class="nav-logo-icon">📡</div>
+      <div>
+        <span class="nav-logo-text">ShiftLink</span>
+        <span class="nav-logo-sub">ระบบฝากงานกะ</span>
+      </div>
+    </a>
+    <div class="nav-user">
+      <span class="nav-shift-badge" id="nav-shift-badge">—</span>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <div class="nav-avatar" id="nav-avatar"
+          onclick="toggleDropdown()" aria-haspopup="true" aria-expanded="false" role="button" tabindex="0">?</div>
+        <div class="nav-dropdown-menu" id="nav-dropdown-menu" role="menu">
+          <div style="padding:10px 14px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+            <div style="font-weight:600;font-size:.875rem;" id="dropdown-name">—</div>
+            <div style="font-size:.75rem;color:var(--text-muted);" id="dropdown-username">—</div>
+          </div>
+          <a href="dashboard.html" class="nav-dropdown-item" role="menuitem">🏠 แดชบอร์ด</a>
+          <div class="nav-dropdown-divider"></div>
+          <button class="nav-dropdown-item danger" onclick="Auth.logout()" role="menuitem">🚪 ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="detail-layout">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
+      <a href="dashboard.html">🏠 แดชบอร์ด</a>
+      <span>›</span>
+      <span id="breadcrumb-title">รายละเอียดงาน</span>
+    </nav>
+
+    <!-- Loading -->
+    <div id="loading-state" class="loader-center">
+      <div class="spinner"></div>
+      <span>กำลังโหลดข้อมูลงาน...</span>
+    </div>
+
+    <!-- Error -->
+    <div id="error-state" style="display:none;" class="empty-state">
+      <div class="empty-state-icon">⚠️</div>
+      <div class="empty-state-title">ไม่พบข้อมูลงาน</div>
+      <div class="empty-state-text" id="error-message">ไม่สามารถโหลดรายละเอียดงานได้</div>
+      <a href="dashboard.html" class="btn btn-secondary" style="margin-top:8px;">← กลับหน้าหลัก</a>
+    </div>
+
+    <!-- Task Detail -->
+    <div id="task-detail-content" style="display:none;">
+      <div class="detail-grid">
+        <!-- MAIN COLUMN -->
+        <div class="detail-main">
+          <!-- Title & Badges -->
+          <div class="detail-title-row">
+            <h1 class="detail-title" id="detail-title">—</h1>
+          </div>
+
+          <div class="detail-badges" id="detail-badges"></div>
+
+          <!-- Description -->
+          <div class="card-flat">
+            <div style="font-family:var(--font-display);font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">
+              📝 รายละเอียด
+            </div>
+            <p class="detail-description" id="detail-description">—</p>
+          </div>
+
+          <!-- Images -->
+          <div class="images-section" id="images-section" style="display:none;">
+            <div class="images-section-title">
+              🖼️ รูปภาพ
+              <span class="section-count" id="images-count">0</span>
+            </div>
+            <div class="images-grid" id="images-grid"></div>
+          </div>
+
+          <!-- Notes -->
+          <div class="notes-section">
+            <div class="notes-title">
+              💬 บันทึกเพิ่มเติม
+              <span class="section-count" id="notes-count">0</span>
+            </div>
+
+            <div class="notes-list" id="notes-list">
+              <div class="empty-state" style="padding:30px 0;">
+                <div class="empty-state-icon" style="font-size:2rem;">📭</div>
+                <div class="empty-state-text">ยังไม่มีบันทึก</div>
+              </div>
+            </div>
+
+            <!-- Add Note Form -->
+            <div class="card-flat">
+              <div style="font-family:var(--font-display);font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">
+                ✏️ เพิ่มบันทึก
+              </div>
+              <div class="note-add-form">
+                <textarea id="note-input" class="form-textarea"
+                  placeholder="พิมพ์บันทึก อัปเดตความคืบหน้า หรือข้อมูลเพิ่มเติม..."
+                  rows="3"></textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                <button class="btn btn-primary btn-sm" id="add-note-btn" onclick="handleAddNote()">
+                  <span class="btn-text">➕ เพิ่มบันทึก</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="detail-sidebar">
+          <!-- Status Control -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">🔄 อัปเดตสถานะ</div>
+            <div class="status-buttons" id="status-buttons">
+              <button class="status-btn pending-opt" data-status="pending" onclick="handleUpdateStatus('pending')">
+                ⏳ รอดำเนินการ
+              </button>
+              <button class="status-btn progress-opt" data-status="in-progress" onclick="handleUpdateStatus('in-progress')">
+                🔧 กำลังดำเนินการ
+              </button>
+              <button class="status-btn done-opt" data-status="done" onclick="handleUpdateStatus('done')">
+                ✅ เสร็จแล้ว
+              </button>
+            </div>
+          </div>
+
+          <!-- Task Info -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">ℹ️ ข้อมูลงาน</div>
+            <div class="sidebar-meta-item">
+              <span class="sidebar-meta-label">ฝากโดย</span>
+              <span class="sidebar-meta-value" id="meta-by">—</span>
+            </div>
+            <div class="sidebar-meta-item">
+              <span class="sidebar-meta-label">ฝากให้กะ</span>
+              <span class="sidebar-meta-value" id="meta-shift">—</span>
+            </div>
+            <div class="sidebar-meta-item">
+              <span class="sidebar-meta-label">ความสำคัญ</span>
+              <span class="sidebar-meta-value" id="meta-priority">—</span>
+            </div>
+            <div class="sidebar-meta-item">
+              <span class="sidebar-meta-label">สร้างเมื่อ</span>
+              <span class="sidebar-meta-value" id="meta-created">—</span>
+            </div>
+            <div class="sidebar-meta-item">
+              <span class="sidebar-meta-label">อัปเดตล่าสุด</span>
+              <span class="sidebar-meta-value" id="meta-updated">—</span>
+            </div>
+            <div class="sidebar-meta-item" id="meta-completed-row" style="display:none;">
+              <span class="sidebar-meta-label">เสร็จเมื่อ</span>
+              <span class="sidebar-meta-value" id="meta-completed">—</span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="sidebar-card" id="action-card">
+            <div class="sidebar-card-title">⚡ การดำเนินการ</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="dashboard.html" class="btn btn-ghost btn-sm">← กลับแดชบอร์ด</a>
+              <button class="btn btn-danger btn-sm" id="delete-btn" onclick="handleDeleteTask()">
+                🗑️ ลบงาน
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightboxDirect()">✕</button>
+  <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)" id="lb-prev">‹</button>
+  <img class="lightbox-img" id="lightbox-img" src="" alt="รูปภาพ" />
+  <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)" id="lb-next">›</button>
+  <div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/task-detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftLink — เข้าสู่ระบบ</title>
+  <meta name="description" content="ระบบฝากงานระหว่างกะ สำหรับทีม GPS และงานทั่วไป" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<main class="auth-page">
+  <!-- LEFT: Branding -->
+  <div class="auth-branding">
+    <div class="brand-logo">
+      <div class="brand-logo-icon">📡</div>
+      <div>
+        <div class="brand-logo-name">ShiftLink</div>
+        <div class="brand-logo-tagline">ระบบฝากงานกะ</div>
+      </div>
+    </div>
+
+    <div class="brand-hero">
+      <h1 class="brand-hero-title">
+        ส่งต่องาน<br/>
+        <span class="text-gradient">ไม่มีตกหล่น</span>
+      </h1>
+      <p class="brand-hero-subtitle">
+        ฝากงานระหว่างกะเช้าและกะกลางคืนอย่างเป็นระบบ
+        ติดตามสถานะ เพิ่ม notes และมั่นใจว่างานทุกชิ้นได้รับการดูแล
+      </p>
+
+      <div class="brand-features">
+        <div class="brand-feature">
+          <div class="brand-feature-icon">📋</div>
+          <div class="brand-feature-text">
+            <strong>ฝากงานได้ทุกประเภท</strong> — GPS, Field, Office และอื่นๆ
+          </div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🔔</div>
+          <div class="brand-feature-text">
+            <strong>ติดตามสถานะ Real-time</strong> — รอ, กำลังทำ, เสร็จแล้ว
+          </div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">💬</div>
+          <div class="brand-feature-text">
+            <strong>เพิ่ม Notes</strong> — อัปเดตข้อมูลแบบ Real-time
+          </div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">📊</div>
+          <div class="brand-feature-text">
+            <strong>Google Sheets</strong> — ข้อมูลปลอดภัย เข้าถึงได้ทุกที่
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-footer">
+      <div class="brand-shift-card day">
+        <span>☀️</span> กะเช้า 06:00–18:00
+      </div>
+      <div class="brand-shift-card night">
+        <span>🌙</span> กะกลางคืน 18:00–06:00
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form -->
+  <div class="auth-form-panel">
+    <div class="auth-form-container">
+      <!-- Tabs -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tab-login" role="tab"
+          aria-selected="true" aria-controls="form-login"
+          onclick="switchTab('login')">
+          เข้าสู่ระบบ
+        </button>
+        <button class="auth-tab" id="tab-register" role="tab"
+          aria-selected="false" aria-controls="form-register"
+          onclick="switchTab('register')">
+          สมัครสมาชิก
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login" role="tabpanel">
+        <div class="auth-form-header">
+          <h2 class="auth-form-title">ยินดีต้อนรับกลับ 👋</h2>
+          <p class="auth-form-subtitle">เข้าสู่ระบบเพื่อดูและจัดการงานของคุณ</p>
+        </div>
+
+        <form class="auth-form" id="login-form" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-username">ชื่อผู้ใช้</label>
+            <input
+              type="text"
+              id="login-username"
+              class="form-input"
+              placeholder="กรอก username ของคุณ"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">รหัสผ่าน</label>
+            <div class="input-password-wrapper">
+              <input
+                type="password"
+                id="login-password"
+                class="form-input"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="input-password-toggle"
+                onclick="togglePassword('login-password', this)"
+                aria-label="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="form-error" style="display:none; color:#F87171;"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-btn">
+            <span class="btn-text">เข้าสู่ระบบ</span>
+          </button>
+
+          <div class="auth-form-footer">
+            ยังไม่มีบัญชี?
+            <a href="#" onclick="switchTab('register'); return false;"
+               style="color:var(--accent-teal); text-decoration:none; font-weight:600;">
+              สมัครสมาชิก
+            </a>
+          </div>
+        </form>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="form-register" style="display:none;" role="tabpanel">
+        <div class="auth-form-header">
+          <h2 class="auth-form-title">สร้างบัญชีใหม่ ✨</h2>
+          <p class="auth-form-subtitle">ลงทะเบียนเพื่อเริ่มใช้งานระบบฝากงาน</p>
+        </div>
+
+        <form class="auth-form" id="register-form" onsubmit="handleRegister(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="reg-display-name">ชื่อ-นามสกุล</label>
+            <input
+              type="text"
+              id="reg-display-name"
+              class="form-input"
+              placeholder="เช่น สมชาย ใจดี"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-username">ชื่อผู้ใช้ (Username)</label>
+            <input
+              type="text"
+              id="reg-username"
+              class="form-input"
+              placeholder="เช่น somchai01"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-password">รหัสผ่าน</label>
+            <div class="input-password-wrapper">
+              <input
+                type="password"
+                id="reg-password"
+                class="form-input"
+                placeholder="อย่างน้อย 6 ตัวอักษร"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="input-password-toggle"
+                onclick="togglePassword('reg-password', this)"
+                aria-label="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">กะที่คุณประจำอยู่</label>
+            <div class="shift-selector" id="shift-selector">
+              <button type="button" class="shift-option" data-shift="day"
+                onclick="selectShift('day')" id="shift-day">
+                <span class="shift-option-icon">☀️</span>
+                <span class="shift-option-label">กะเช้า</span>
+                <span class="shift-option-sub">06:00 – 18:00</span>
+              </button>
+              <button type="button" class="shift-option" data-shift="night"
+                onclick="selectShift('night')" id="shift-night">
+                <span class="shift-option-icon">🌙</span>
+                <span class="shift-option-label">กะกลางคืน</span>
+                <span class="shift-option-sub">18:00 – 06:00</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="register-error" class="form-error" style="display:none;"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="register-btn">
+            <span class="btn-text">สมัครสมาชิก</span>
+          </button>
+
+          <div class="auth-form-footer">
+            มีบัญชีแล้ว?
+            <a href="#" onclick="switchTab('login'); return false;"
+               style="color:var(--accent-teal); text-decoration:none; font-weight:600;">
+              เข้าสู่ระบบ
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  // Redirect if already logged in
+  Auth.redirectIfLoggedIn();
+
+  let selectedShift = '';
+
+  // ---- Tab Switching ----
+  function switchTab(tab) {
+    const loginForm     = document.getElementById('form-login');
+    const registerForm  = document.getElementById('form-register');
+    const tabLogin      = document.getElementById('tab-login');
+    const tabRegister   = document.getElementById('tab-register');
+
+    if (tab === 'login') {
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      tabLogin.setAttribute('aria-selected', 'true');
+      tabRegister.setAttribute('aria-selected', 'false');
+    } else {
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'block';
+      tabLogin.classList.remove('active');
+      tabRegister.classList.add('active');
+      tabLogin.setAttribute('aria-selected', 'false');
+      tabRegister.setAttribute('aria-selected', 'true');
+    }
+  }
+
+  // ---- Shift Selection ----
+  function selectShift(shift) {
+    selectedShift = shift;
+    document.querySelectorAll('.shift-option').forEach(el => {
+      el.classList.remove('selected', 'day', 'night');
+    });
+    const target = document.getElementById('shift-' + shift);
+    target.classList.add('selected', shift);
+  }
+
+  // ---- Password Toggle ----
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.textContent = isHidden ? '🙈' : '👁️';
+  }
+
+  // ---- Set Button Loading ----
+  function setLoading(btnId, isLoading) {
+    const btn = document.getElementById(btnId);
+    if (isLoading) {
+      btn.innerHTML = `<div class="btn-spinner"></div><span class="btn-text" style="opacity:.5">กำลังโหลด...</span>`;
+      btn.disabled = true;
+    } else {
+      btn.disabled = false;
+    }
+  }
+
+  // ---- Login Handler ----
+  async function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorEl  = document.getElementById('login-error');
+
+    errorEl.style.display = 'none';
+
+    if (!username || !password) {
+      errorEl.textContent = '⚠️ กรุณากรอกข้อมูลให้ครบ';
+      errorEl.style.display = 'flex';
+      return;
+    }
+
+    setLoading('login-btn', true);
+    try {
+      const result = await API.login(username, password);
+      if (result.success) {
+        Auth.setUser(result.user);
+        Toast.show('เข้าสู่ระบบสำเร็จ! 🎉', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } else {
+        errorEl.textContent = '❌ ' + (result.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+        errorEl.style.display = 'flex';
+        document.getElementById('login-btn').innerHTML = '<span class="btn-text">เข้าสู่ระบบ</span>';
+        document.getElementById('login-btn').disabled = false;
+      }
+    } catch (err) {
+      errorEl.textContent = '❌ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตั้งค่า Apps Script URL ก่อน';
+      errorEl.style.display = 'flex';
+      document.getElementById('login-btn').innerHTML = '<span class="btn-text">เข้าสู่ระบบ</span>';
+      document.getElementById('login-btn').disabled = false;
+    }
+  }
+
+  // ---- Register Handler ----
+  async function handleRegister(e) {
+    e.preventDefault();
+    const displayName = document.getElementById('reg-display-name').value.trim();
+    const username    = document.getElementById('reg-username').value.trim();
+    const password    = document.getElementById('reg-password').value;
+    const errorEl     = document.getElementById('register-error');
+
+    errorEl.style.display = 'none';
+
+    if (!displayName || !username || !password) {
+      errorEl.textContent = '⚠️ กรุณากรอกข้อมูลให้ครบ';
+      errorEl.style.display = 'flex';
+      return;
+    }
+    if (password.length < 6) {
+      errorEl.textContent = '⚠️ รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+      errorEl.style.display = 'flex';
+      return;
+    }
+    if (!selectedShift) {
+      errorEl.textContent = '⚠️ กรุณาเลือกกะที่คุณประจำอยู่';
+      errorEl.style.display = 'flex';
+      return;
+    }
+
+    setLoading('register-btn', true);
+    try {
+      const result = await API.register(username, password, displayName, selectedShift);
+      if (result.success) {
+        Auth.setUser(result.user);
+        Toast.show('สมัครสมาชิกสำเร็จ! 🎉 ยินดีต้อนรับ ' + displayName, 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 900);
+      } else {
+        errorEl.textContent = '❌ ' + (result.error || 'เกิดข้อผิดพลาด');
+        errorEl.style.display = 'flex';
+        document.getElementById('register-btn').innerHTML = '<span class="btn-text">สมัครสมาชิก</span>';
+        document.getElementById('register-btn').disabled = false;
+      }
+    } catch (err) {
+      errorEl.textContent = '❌ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตั้งค่า Apps Script URL ก่อน';
+      errorEl.style.display = 'flex';
+      document.getElementById('register-btn').innerHTML = '<span class="btn-text">สมัครสมาชิก</span>';
+      document.getElementById('register-btn').disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
